@@ -1,10 +1,10 @@
 package com.spearbackport.client.model;
 
+import com.spearbackport.api.ISpearWeapon;
+import com.spearbackport.api.SpearProfile;
 import com.spearbackport.client.SpearRenderContext;
 import com.spearbackport.client.animation.SpearPose;
 import com.spearbackport.client.animation.SpearUseParams;
-import com.spearbackport.item.SpearItem;
-import com.spearbackport.item.SpearMaterial;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformT
 import net.minecraft.client.renderer.block.model.ItemOverrideList;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
@@ -44,8 +45,8 @@ public final class SpearModelWrapper implements IBakedModel {
 
     private final IBakedModel inventory;
     private final IBakedModel hand;
-    private final SpearItem item;
-    private final SpearMaterial material;
+    private final Item item;
+    private final SpearProfile profile;
 
     @SuppressWarnings("unchecked")
     private final Pair<? extends IBakedModel, Matrix4f>[] cache =
@@ -58,11 +59,23 @@ public final class SpearModelWrapper implements IBakedModel {
             new MutablePair[TransformType.values().length];
     private final SpearUseParams useParams = new SpearUseParams();
 
-    public SpearModelWrapper(IBakedModel inventory, IBakedModel hand, SpearItem item) {
+    /**
+     * Wraps a spear's baked models; call from your own {@code ModelBakeEvent}. A null
+     * in-hand model falls back to the inventory model.
+     */
+    public static SpearModelWrapper wrap(IBakedModel inventory, IBakedModel hand, Item item) {
+        if (!(item instanceof ISpearWeapon)) {
+            throw new IllegalArgumentException(item + " is not an ISpearWeapon");
+        }
+        return new SpearModelWrapper(inventory, hand != null ? hand : inventory, item,
+                ((ISpearWeapon) item).spearProfile());
+    }
+
+    private SpearModelWrapper(IBakedModel inventory, IBakedModel hand, Item item, SpearProfile profile) {
         this.inventory = inventory;
         this.hand = hand;
         this.item = item;
-        this.material = item.getTier();
+        this.profile = profile;
         for (int i = 0; i < ANIMATED.length; i++) {
             if (ANIMATED[i]) {
                 poseScratch[i] = SpearPose.newPose();
@@ -172,7 +185,7 @@ public final class SpearModelWrapper implements IBakedModel {
         if (active && player.getActiveHand() == hand
                 && player.getActiveItemStack().getItem() == item) {
             float timeHeld = stack.getMaxItemUseDuration() - (player.getItemInUseCount() - partialTicks + 1.0F);
-            SpearUseParams params = useParams.fill(material, timeHeld);
+            SpearUseParams params = useParams.fill(profile, timeHeld);
             if (firstPerson) {
                 // Neutral before the rise and after settling: keep the cached transform.
                 if (params.isNeutral()) {

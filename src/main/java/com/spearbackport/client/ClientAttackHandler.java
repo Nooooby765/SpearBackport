@@ -1,9 +1,9 @@
 package com.spearbackport.client;
 
 import com.spearbackport.SpearBackportMod;
+import com.spearbackport.api.ISpearWeapon;
 import com.spearbackport.combat.SpearCombat;
 import com.spearbackport.combat.SpearJabState;
-import com.spearbackport.item.SpearItem;
 import com.spearbackport.network.MessageSpearJab;
 import com.spearbackport.network.SpearNetwork;
 
@@ -142,6 +142,6 @@ public final class ClientAttackHandler {
 
     private static boolean isSpear(EntityPlayer player) {
         ItemStack held = player.getHeldItemMainhand();
-        return held.getItem() instanceof SpearItem;
+        return held.getItem() instanceof ISpearWeapon;
     }
 }

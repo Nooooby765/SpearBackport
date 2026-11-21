@@ -18,25 +18,22 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 @Mod.EventBusSubscriber(modid = SpearBackportMod.MOD_ID)
 public final class ModSounds {
 
-    public static SoundEvent SPEAR_ATTACK;
-    public static SoundEvent SPEAR_ATTACK_WOOD;
-    public static SoundEvent SPEAR_HIT;
-    public static SoundEvent SPEAR_HIT_WOOD;
-    public static SoundEvent SPEAR_USE;
-    public static SoundEvent SPEAR_USE_WOOD;
-    public static SoundEvent SPEAR_LUNGE;
+    // Created eagerly so SpearProfile can capture them during item registration;
+    // registerSounds puts the same instances into the registry later.
+    public static final SoundEvent SPEAR_ATTACK = create("item.spear.attack");
+    public static final SoundEvent SPEAR_ATTACK_WOOD = create("item.spear_wood.attack");
+    public static final SoundEvent SPEAR_HIT = create("item.spear.hit");
+    public static final SoundEvent SPEAR_HIT_WOOD = create("item.spear_wood.hit");
+    public static final SoundEvent SPEAR_USE = create("item.spear.use");
+    public static final SoundEvent SPEAR_USE_WOOD = create("item.spear_wood.use");
+    public static final SoundEvent SPEAR_LUNGE = create("item.spear.lunge");
 
     private ModSounds() {}
 
     @SubscribeEvent
     public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
-        SPEAR_ATTACK = register(event, "item.spear.attack");
-        SPEAR_ATTACK_WOOD = register(event, "item.spear_wood.attack");
-        SPEAR_HIT = register(event, "item.spear.hit");
-        SPEAR_HIT_WOOD = register(event, "item.spear_wood.hit");
-        SPEAR_USE = register(event, "item.spear.use");
-        SPEAR_USE_WOOD = register(event, "item.spear_wood.use");
-        SPEAR_LUNGE = register(event, "item.spear.lunge");
+        event.getRegistry().registerAll(SPEAR_ATTACK, SPEAR_ATTACK_WOOD, SPEAR_HIT, SPEAR_HIT_WOOD,
+                SPEAR_USE, SPEAR_USE_WOOD, SPEAR_LUNGE);
     }
 
     public static SoundEvent attack(SpearMaterial tier) {
@@ -55,11 +52,10 @@ public final class ModSounds {
         return SPEAR_LUNGE;
     }
 
-    private static SoundEvent register(RegistryEvent.Register<SoundEvent> event, String name) {
+    private static SoundEvent create(String name) {
         ResourceLocation location = new ResourceLocation(SpearBackportMod.MOD_ID, name);
         SoundEvent sound = new SoundEvent(location);
         sound.setRegistryName(location);
-        event.getRegistry().register(sound);
         return sound;
     }
 }

@@ -3,9 +3,10 @@ package com.spearbackport.item;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.spearbackport.SpearBackportMod;
+import com.spearbackport.api.ISpearWeapon;
+import com.spearbackport.api.SpearProfile;
 import com.spearbackport.combat.SpearCombat;
 import com.spearbackport.combat.SpearJabState;
-import com.spearbackport.init.ModSounds;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
@@ -27,7 +28,7 @@ import net.minecraft.world.World;
  * {@link ItemSword} gives sword enchantment compatibility and the standard
  * durability rules.
  */
-public class SpearItem extends ItemSword {
+public class SpearItem extends ItemSword implements ISpearWeapon {
 
     // Do not redeclare these UUIDs: ItemStack.getTooltip() compares them with ==,
     // so the inherited Item fields must be used or the tooltip shows generic lines.
@@ -38,12 +39,14 @@ public class SpearItem extends ItemSword {
     private static final Multimap<String, AttributeModifier> NO_MODIFIERS = ImmutableMultimap.of();
 
     private final SpearMaterial tier;
+    private final SpearProfile profile;
     /** Built once: the tooltip asks for the modifiers on every inventory frame. */
     private final Multimap<String, AttributeModifier> mainHandModifiers;
 
     public SpearItem(SpearMaterial tier) {
         super(tier.toolMaterial);
         this.tier = tier;
+        this.profile = SpearProfile.from(tier);
         // Player baseline in 1.12.2: 1.0 attack damage, 4.0 attack speed.
         this.mainHandModifiers = ImmutableMultimap.<String, AttributeModifier>builder()
                 .put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(),
@@ -58,8 +61,9 @@ public class SpearItem extends ItemSword {
         setCreativeTab(net.minecraft.creativetab.CreativeTabs.COMBAT);
     }
 
-    public SpearMaterial getTier() {
-        return tier;
+    @Override
+    public SpearProfile spearProfile() {
+        return profile;
     }
 
     @Override
@@ -107,7 +111,7 @@ public class SpearItem extends ItemSword {
         if (!world.isRemote) {
             // KineticWeapon.makeSound: one world sound when the charge starts.
             world.playSound(null, player.posX, player.posY, player.posZ,
-                    ModSounds.use(tier), SoundCategory.PLAYERS, 1.0F, 1.0F);
+                    profile.useSound, SoundCategory.PLAYERS, 1.0F, 1.0F);
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);
     }

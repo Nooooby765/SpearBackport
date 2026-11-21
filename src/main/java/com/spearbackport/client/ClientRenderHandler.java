@@ -1,8 +1,8 @@
 package com.spearbackport.client;
 
 import com.spearbackport.SpearBackportMod;
+import com.spearbackport.api.ISpearWeapon;
 import com.spearbackport.combat.SpearCombat;
-import com.spearbackport.item.SpearItem;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -34,7 +34,7 @@ public final class ClientRenderHandler {
 
     @SubscribeEvent
     public static void onRenderSpecificHand(RenderSpecificHandEvent event) {
-        if (!(event.getItemStack().getItem() instanceof SpearItem)) {
+        if (!(event.getItemStack().getItem() instanceof ISpearWeapon)) {
             return;
         }
 
@@ -58,7 +58,7 @@ public final class ClientRenderHandler {
         // 1.21.11 holds the spear at a constant height (renderer L447, literal
         // -0.52); 1.12.2 resets equip progress per right click (L1714), so pass 0.
         boolean charging = player.getItemInUseCount() > 0
-                && player.getActiveItemStack().getItem() instanceof SpearItem
+                && player.getActiveItemStack().getItem() instanceof ISpearWeapon
                 && player.getActiveHand() == hand;
         if (!jab && !cooldownDriven && !charging) {
             return;

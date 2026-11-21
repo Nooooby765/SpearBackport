@@ -2,10 +2,10 @@ package com.spearbackport.combat;
 
 import com.google.common.base.Predicate;
 import com.spearbackport.SpearBackportMod;
+import com.spearbackport.api.ISpearWeapon;
+import com.spearbackport.api.SpearProfile;
 import com.spearbackport.init.ModEnchantments;
 import com.spearbackport.init.ModSounds;
-import com.spearbackport.item.SpearItem;
-import com.spearbackport.item.SpearMaterial;
 
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -88,7 +88,7 @@ public final class SpearCombat {
     public static void onAttackEntity(AttackEntityEvent event) {
         EntityPlayer player = event.getEntityPlayer();
         ItemStack stack = player.getHeldItemMainhand();
-        if (!(stack.getItem() instanceof SpearItem)) {
+        if (!(stack.getItem() instanceof ISpearWeapon)) {
             return;
         }
 
@@ -112,7 +112,7 @@ public final class SpearCombat {
             return;
         }
         ItemStack stack = player.getHeldItemMainhand();
-        if (!(stack.getItem() instanceof SpearItem)) {
+        if (!(stack.getItem() instanceof ISpearWeapon)) {
             return;
         }
         if (!isAttackReady(player)) {
@@ -139,7 +139,7 @@ public final class SpearCombat {
     private static void performJab(EntityPlayer player, ItemStack stack) {
         DamageSource source = null;
         List<Entity> targets = collectTargets(player, 0.0D);
-        SpearMaterial tier = ((SpearItem) stack.getItem()).getTier();
+        SpearProfile profile = ((ISpearWeapon) stack.getItem()).spearProfile();
         float baseDamage = (float) player.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
         // Every EnchantmentHelper read walks the stack's NBT again (no cached map),
         // so both values are read lazily, never on a whiff.
@@ -200,9 +200,9 @@ public final class SpearCombat {
         // PiercingWeapon.attack: hit sound first, then the thrust whoosh, so a
         // connecting jab carries both; a whiff still plays the whoosh.
         if (hit) {
-            play(player, ModSounds.hit(tier), 1.0F, 1.0F);
+            play(player, profile.hitSound, 1.0F, 1.0F);
         }
-        play(player, ModSounds.attack(tier), 1.0F, 1.0F);
+        play(player, profile.attackSound, 1.0F, 1.0F);
 
         // postPiercingAttack is unconditional: Lunge fires on a whiff too.
         if (player.isEntityAlive()) {
@@ -214,14 +214,14 @@ public final class SpearCombat {
         if (player.world.isRemote || player.isSpectator()) {
             return;
         }
-        if (!(stack.getItem() instanceof SpearItem)) {
+        if (!(stack.getItem() instanceof ISpearWeapon)) {
             return;
         }
 
-        SpearMaterial tier = ((SpearItem) stack.getItem()).getTier();
+        SpearProfile profile = ((ISpearWeapon) stack.getItem()).spearProfile();
         // Nothing can be hit before the delay or after expiry: leave before sampling motion.
-        int used = elapsed - tier.activationDelay;
-        if (used < 0 || elapsed >= tier.expiresAt) {
+        int used = elapsed - profile.activationDelay;
+        if (used < 0 || elapsed >= profile.expiresAt) {
             return;
         }
 
@@ -263,9 +263,9 @@ public final class SpearCombat {
             double targetSpeed = other.vx * look.x + other.vy * look.y + other.vz * look.z;
             double closingSpeed = clampSpeed(Math.max(0.0D, selfSpeed - targetSpeed));
 
-            boolean dismount = used <= tier.engagedDuration
-                    && selfSpeed >= tier.dismountSpeed;
-            boolean knock = used <= tier.engagedDuration + tier.tiredDuration
+            boolean dismount = used <= profile.engagedDuration
+                    && selfSpeed >= profile.dismountSpeed;
+            boolean knock = used <= profile.engagedDuration + profile.tiredDuration
                     && selfSpeed >= CHARGE_KNOCKBACK_MIN_SPEED;
             // The early return already bounds elapsed below expiresAt, so no stage needs one.
             boolean damage = closingSpeed >= CHARGE_DAMAGE_MIN_SPEED;
@@ -280,7 +280,7 @@ public final class SpearCombat {
                     source = DamageSource.causePlayerDamage(player);
                 }
                 float amount = baseDamage
-                        + (float) Math.floor(closingSpeed * tier.chargeMultiplier)
+                        + (float) Math.floor(closingSpeed * profile.chargeMultiplier)
                         + EnchantmentHelper.getModifierForCreature(stack, living.getCreatureAttribute());
                 float healthBefore = living.getHealth();
                 hurt = living.attackEntityFrom(source, amount);
@@ -326,7 +326,7 @@ public final class SpearCombat {
         }
 
         if (hit) {
-            play(player, ModSounds.hit(tier), 1.0F, 1.0F);
+            play(player, profile.hitSound, 1.0F, 1.0F);
         }
     }
 
@@ -532,7 +532,7 @@ public final class SpearCombat {
         if (player.world.isRemote) {
             return;
         }
-        if (player.getHeldItemMainhand().getItem() instanceof SpearItem) {
+        if (player.getHeldItemMainhand().getItem() instanceof ISpearWeapon) {
             event.setCanceled(true);
         }
     }

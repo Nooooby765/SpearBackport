@@ -1,7 +1,7 @@
 package com.spearbackport.enchantment;
 
 import com.spearbackport.SpearBackportMod;
-import com.spearbackport.item.SpearItem;
+import com.spearbackport.api.ISpearWeapon;
 
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnumEnchantmentType;
@@ -40,12 +40,12 @@ public class EnchantmentLunge extends Enchantment {
     /** Books must pass too, so Lunge can be traded and applied. */
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack) {
-        return stack.getItem() instanceof SpearItem || stack.getItem() == Items.ENCHANTED_BOOK;
+        return stack.getItem() instanceof ISpearWeapon || stack.getItem() == Items.ENCHANTED_BOOK;
     }
 
     @Override
     public boolean canApply(ItemStack stack) {
-        return stack.getItem() instanceof SpearItem || stack.getItem() == Items.ENCHANTED_BOOK;
+        return stack.getItem() instanceof ISpearWeapon || stack.getItem() == Items.ENCHANTED_BOOK;
     }
 
     @Override

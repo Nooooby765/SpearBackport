@@ -3,6 +3,29 @@
 Pre-1.0: the backport is feature complete but still being polished, so minor versions may still
 change behaviour, feel or assets.
 
+## [0.5.0] - 2026-11-21
+
+### Added
+
+- `ISpearWeapon` / `SpearProfile` API: any `Item` can opt into the jab, charge, lunge and animation
+  without extending `SpearItem`; `SpearModelWrapper.wrap` is the entry point for third-party
+  `ModelBakeEvent` handlers.
+
+### Changed
+
+- The combat and animation code reads a per-item `SpearProfile` instead of the tier enum. The five
+  shipped spears behave exactly as in 0.4.6.
+
+## [0.4.6] - 2026-11-21
+
+### Changed
+
+- The project is now licensed under MIT; the copyright line reads `Copyright (c) 2026 Noob23333`.
+- The mod author is now `Noob23333` only, in `gradle.properties` and therefore in the generated
+  `mcmod.info` metadata.
+- `README.md` rewritten as a concise English overview of the features, installation, usage and
+  known limitations.
+
 ## [0.4.5] - 2026-11-09
 
 ### Changed

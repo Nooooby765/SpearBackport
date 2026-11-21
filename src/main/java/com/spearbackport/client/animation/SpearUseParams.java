@@ -1,6 +1,6 @@
 package com.spearbackport.client.animation;
 
-import com.spearbackport.item.SpearMaterial;
+import com.spearbackport.api.SpearProfile;
 
 /**
  * The charge animation state, ported from {@code SpearAnimations.UseParams}; every
@@ -30,14 +30,14 @@ public final class SpearUseParams {
         return raise <= 0.0F || raiseBack >= 1.0F;
     }
 
-    /** Refills this instance in place for the given tier and held time. */
-    public SpearUseParams fill(SpearMaterial tier, float timeHeld) {
-        int finishRaising = tier.activationDelay;
-        int finishSwaying = finishRaising + tier.engagedDuration;
+    /** Refills this instance in place for the given profile and held time. */
+    public SpearUseParams fill(SpearProfile profile, float timeHeld) {
+        int finishRaising = profile.activationDelay;
+        int finishSwaying = finishRaising + profile.engagedDuration;
         int startSwaying = finishSwaying - 20;
-        int finishLowering = finishRaising + tier.engagedDuration + tier.tiredDuration;
+        int finishLowering = finishRaising + profile.engagedDuration + profile.tiredDuration;
         int startLowering = finishLowering - 40;
-        int finishRaisingBack = tier.expiresAt;
+        int finishRaisingBack = profile.expiresAt;
 
         this.raise = SpearEase.progress(timeHeld, 0.0F, finishRaising);
         this.raiseStart = SpearEase.progress(raise, 0.0F, 0.5F);

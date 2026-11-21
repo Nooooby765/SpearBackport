@@ -45,11 +45,8 @@ public final class ClientModelRegistration {
             }
 
             IBakedModel handBaked = event.getModelRegistry().getObject(handModel(spear));
-            if (handBaked == null) {
-                handBaked = inventoryBaked;
-            }
             event.getModelRegistry().putObject(inventory,
-                    new SpearModelWrapper(inventoryBaked, handBaked, spear));
+                    SpearModelWrapper.wrap(inventoryBaked, handBaked, spear));
         }
     }
 

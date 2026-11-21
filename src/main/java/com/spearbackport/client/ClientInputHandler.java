@@ -1,7 +1,7 @@
 package com.spearbackport.client;
 
 import com.spearbackport.SpearBackportMod;
-import com.spearbackport.item.SpearItem;
+import com.spearbackport.api.ISpearWeapon;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -31,7 +31,7 @@ public final class ClientInputHandler {
         }
 
         ItemStack active = player.getActiveItemStack();
-        if (!(active.getItem() instanceof SpearItem)) {
+        if (!(active.getItem() instanceof ISpearWeapon)) {
             return;
         }
 
