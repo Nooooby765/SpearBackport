@@ -34,10 +34,6 @@ public enum SpearMaterial {
     /** Blocks/second needed to dismount during the engaged stage. */
     public final double dismountSpeed;
 
-    public final int tiredAt;
-    public final int disengagedAt;
-    public final int expiresAt;
-
     SpearMaterial(String registryName, ToolMaterial toolMaterial, float jabDamage, float attackSpeed,
                   float chargeMultiplier, Item repairItem, int activationDelay, int engagedDuration,
                   int tiredDuration, int disengagedDuration, double dismountSpeed) {
@@ -52,9 +48,5 @@ public enum SpearMaterial {
         this.tiredDuration = tiredDuration;
         this.disengagedDuration = disengagedDuration;
         this.dismountSpeed = dismountSpeed;
-
-        this.tiredAt = activationDelay + engagedDuration;
-        this.disengagedAt = tiredAt + tiredDuration;
-        this.expiresAt = disengagedAt + disengagedDuration;
     }
 }

@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Names must match {@code assets/minecraft/sounds.json} ({@code item.spear.*} plus
+ * Names must match {@code assets/spearbackport/sounds.json} ({@code item.spear.*} plus
  * three {@code item.spear_wood.*} twins); 1.12.2 reproduces the three 1.21.11 Lunge
  * sounds as one multi-variant {@code item.spear.lunge}. Samples come from
  * {@code tools/make_spear_sounds.py}.

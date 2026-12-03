@@ -3,6 +3,13 @@
 Pre-1.0: the backport is feature complete but still being polished, so minor versions may still
 change behaviour, feel or assets.
 
+## [0.5.1] - 2026-12-03
+
+### Fixed
+
+- Removed three `SpearMaterial` fields (`tiredAt`, `disengagedAt`, `expiresAt`) left dead by the
+  0.5.0 refactor; `SpearProfile.expiresAt` is now the only definition. No behaviour change.
+
 ## [0.5.0] - 2026-11-21
 
 ### Added
