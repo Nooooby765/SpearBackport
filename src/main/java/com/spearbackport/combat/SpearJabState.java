@@ -22,6 +22,11 @@ public final class SpearJabState {
         approvedTick = NONE;
     }
 
+    /** Drops a leftover approval; called when the player entity is rebuilt. */
+    public static void reset() {
+        approvedTick = NONE;
+    }
+
     public static boolean isApproved(int tick) {
         return approvedTick == tick;
     }

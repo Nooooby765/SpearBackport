@@ -8,9 +8,11 @@ import com.spearbackport.network.MessageSpearJab;
 import com.spearbackport.network.SpearNetwork;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -46,6 +48,19 @@ public final class ClientAttackHandler {
         EntityPlayer player = Minecraft.getMinecraft().player;
         if (player != null) {
             syncCooldown(player);
+        }
+    }
+
+    /**
+     * A respawn or a new connection builds a fresh player entity, so
+     * {@code ticksExisted} restarts; the click state must restart with it.
+     */
+    @SubscribeEvent
+    public static void onPlayerJoinWorld(EntityJoinWorldEvent event) {
+        if (event.getEntity() instanceof EntityPlayerSP) {
+            lastAttackTick = -1000;
+            swingStartTick = -1000;
+            SpearJabState.reset();
         }
     }
 

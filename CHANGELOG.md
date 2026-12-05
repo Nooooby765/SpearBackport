@@ -3,6 +3,14 @@
 Pre-1.0: the backport is feature complete but still being polished, so minor versions may still
 change behaviour, feel or assets.
 
+## [0.5.4] - 2026-12-05
+
+### Fixed
+
+- Reset the client click state (`lastAttackTick`, `swingStartTick`, `SpearJabState`) when the
+  player entity is rebuilt, so a respawn or a new connection cannot inherit a stale approval
+  or swing clock. The handler runs only on entity join, never per tick.
+
 ## [0.5.3] - 2026-12-05
 
 ### Changed
