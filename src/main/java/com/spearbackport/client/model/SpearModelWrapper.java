@@ -2,9 +2,11 @@ package com.spearbackport.client.model;
 
 import com.spearbackport.api.ISpearWeapon;
 import com.spearbackport.api.SpearProfile;
+import com.spearbackport.client.ClientAttackHandler;
 import com.spearbackport.client.SpearRenderContext;
 import com.spearbackport.client.animation.SpearPose;
 import com.spearbackport.client.animation.SpearUseParams;
+import com.spearbackport.combat.SpearCombat;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -35,6 +37,9 @@ import java.util.List;
 public final class SpearModelWrapper implements IBakedModel {
 
     private static final boolean[] ANIMATED = new boolean[TransformType.values().length];
+
+    /** Covers every shipped cooldown (max 21) while keeping the attribute lookup off idle frames. */
+    private static final int MAX_SWING_TICKS = 32;
 
     static {
         ANIMATED[TransformType.FIRST_PERSON_LEFT_HAND.ordinal()] = true;
@@ -162,11 +167,18 @@ public final class SpearModelWrapper implements IBakedModel {
             return null;
         }
 
+        // The local player's jab clock; remote players keep vanilla's 6-tick swing
+        // because ticksSinceLastSwing is never synced to their clients.
+        int sinceJab = player == Minecraft.getMinecraft().player
+                ? player.ticksExisted - ClientAttackHandler.swingStartTick()
+                : -1;
+        boolean jabWindow = sinceJab >= 0 && sinceJab < MAX_SWING_TICKS;
+
         // Idle fast path: a held spear animates almost never. isHandActive() is a
         // DataManager lookup on other players, so it is sampled once and reused below.
         boolean active = player.isHandActive();
         float swing = player.getSwingProgress(partialTicks);
-        if (!active && swing <= 0.0F) {
+        if (!active && swing <= 0.0F && !jabWindow) {
             return null;
         }
 
@@ -179,6 +191,15 @@ public final class SpearModelWrapper implements IBakedModel {
             return null;
         }
         int invert = rightSide ? 1 : -1;
+
+        if (jabWindow && player.swingingHand == hand) {
+            int cooldown = SpearCombat.cooldownTicks(player);
+            if (sinceJab < cooldown) {
+                // 1.21.11 gives the stab the attack cooldown as its duration
+                // (SwingAnimation ticks == 20 / attackSpeed).
+                swing = (sinceJab + partialTicks) / cooldown;
+            }
+        }
 
         // 1.21.11 checks item use before the swing, so right click wins over a
         // simultaneous jab; third person stacks both poses, first person uses one.

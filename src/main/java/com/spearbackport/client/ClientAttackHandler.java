@@ -30,6 +30,12 @@ public final class ClientAttackHandler {
     /** Tick of the last jab; {@code -1000} predates any tick so the first jab is always ready. */
     private static int lastAttackTick = -1000;
 
+    /**
+     * Tick of the last approved jab, read by the model; kept apart from
+     * {@code lastAttackTick}, which the item-swap meter wipe can move.
+     */
+    private static int swingStartTick = -1000;
+
     private ClientAttackHandler() {}
 
     @SubscribeEvent
@@ -101,6 +107,7 @@ public final class ClientAttackHandler {
 
     private static void accept(EntityPlayer player) {
         lastAttackTick = player.ticksExisted;
+        swingStartTick = player.ticksExisted;
         player.resetCooldown();
         SpearJabState.approve(player.ticksExisted);
     }
@@ -113,6 +120,11 @@ public final class ClientAttackHandler {
      */
     private static boolean ready(EntityPlayer player) {
         return player.ticksExisted - lastAttackTick >= SpearCombat.cooldownTicks(player);
+    }
+
+    /** Last approved jab; the model divides the elapsed ticks by the cooldown. */
+    public static int swingStartTick() {
+        return swingStartTick;
     }
 
     /**

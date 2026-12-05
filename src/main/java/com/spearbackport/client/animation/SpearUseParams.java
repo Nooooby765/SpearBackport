@@ -30,7 +30,6 @@ public final class SpearUseParams {
         return raise <= 0.0F || raiseBack >= 1.0F;
     }
 
-    /** Refills this instance in place for the given profile and held time. */
     public SpearUseParams fill(SpearProfile profile, float timeHeld) {
         int finishRaising = profile.activationDelay;
         int finishSwaying = finishRaising + profile.engagedDuration;

@@ -3,6 +3,21 @@
 Pre-1.0: the backport is feature complete but still being polished, so minor versions may still
 change behaviour, feel or assets.
 
+## [0.5.3] - 2026-12-05
+
+### Changed
+
+- Trimmed the comments added in 0.5.0 and 0.5.2 to the project's usual strength. No code change.
+
+## [0.5.2] - 2026-12-05
+
+### Changed
+
+- The jab retract now lasts for the attack cooldown, as in 1.21.11, instead of vanilla's fixed
+  six-tick swing: 13 / 15 / 19 / 19 / 21 ticks for wood / stone / iron / gold / diamond. Curves and
+  thresholds are untouched; only the progress timescale changed. Remote players keep the old
+  six-tick swing because their cooldown counter is not synced.
+
 ## [0.5.1] - 2026-12-03
 
 ### Fixed
